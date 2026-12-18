@@ -252,3 +252,75 @@ window.addEventListener("resize", resizeCanvas);
 
 resizeCanvas();
 animateParticles();
+
+// MAGIC CURSOR TRAIL
+const trailParticles = [];
+const trailColors = ["#718cff", "#a879ff", "#d4a6ff"];
+
+if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  window.addEventListener("mousemove", (e) => {
+    for (let i = 0; i < 2; i++) {
+      trailParticles.push({
+        x: e.clientX,
+        y: e.clientY,
+        size: Math.random() * 4 + 2,
+        life: 1,
+        color: trailColors[
+          Math.floor(Math.random() * trailColors.length)
+        ],
+        vx: (Math.random() - 0.5) * 2,
+        vy: (Math.random() - 0.5) * 2
+      });
+    }
+  });
+
+  const trailCanvas = document.createElement("canvas");
+  trailCanvas.id = "cursorTrail";
+  document.body.appendChild(trailCanvas);
+
+  const trailCtx = trailCanvas.getContext("2d");
+
+  function resizeTrail() {
+    trailCanvas.width = window.innerWidth * devicePixelRatio;
+    trailCanvas.height = window.innerHeight * devicePixelRatio;
+    trailCtx.setTransform(
+      devicePixelRatio, 0, 0, devicePixelRatio, 0, 0
+    );
+  }
+
+  window.addEventListener("resize", resizeTrail);
+  resizeTrail();
+
+  function animateTrail() {
+    trailCtx.clearRect(
+      0, 0, window.innerWidth, window.innerHeight
+    );
+
+    for (let i = trailParticles.length - 1; i >= 0; i--) {
+      const p = trailParticles[i];
+
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= 0.025;
+      p.size *= 0.985;
+
+      trailCtx.beginPath();
+      trailCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      trailCtx.fillStyle = p.color;
+      trailCtx.globalAlpha = Math.max(0, p.life);
+      trailCtx.shadowBlur = 15;
+      trailCtx.shadowColor = p.color;
+      trailCtx.fill();
+
+      if (p.life <= 0) {
+        trailParticles.splice(i, 1);
+      }
+    }
+
+    trailCtx.globalAlpha = 1;
+    trailCtx.shadowBlur = 0;
+    requestAnimationFrame(animateTrail);
+  }
+
+  animateTrail();
+}
